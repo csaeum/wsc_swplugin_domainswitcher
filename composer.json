@@ -2,8 +2,8 @@
     "name": "wsc/sw-plugin-domain-switcher",
     "description": "WSC | Domain Switcher",
     "type": "shopware-platform-plugin",
-    "version": "1.4.5",
-    "license": "GPL-3.0-or-later",
+    "version": "2026.12.1",
+    "license": "AGPL-3.0-or-later",
     "authors": [
         {
             "name": "Christian Säum",
@@ -25,9 +25,22 @@
         "label": {
             "de-DE": "WSC | Domain Switcher",
             "en-GB": "WSC | Domain Switcher"
+        },
+        "description": {
+            "de-DE": "Verbindet mehrere Verkaufskanäle zu Gruppen und zeigt Besuchern einen Domain-Umschalter mit Flagge, hreflang-Tags und optionalem Geo-Banner auf Basis der Matomo-Länderermittlung.",
+            "en-GB": "Groups several sales channels and shows visitors a domain switcher with flag, hreflang tags and an optional geo banner based on Matomo country detection."
+        },
+        "supportLink": {
+            "de-DE": "https://www.Web-SEO-Consulting.eu/support",
+            "en-GB": "https://www.Web-SEO-Consulting.eu/support"
+        },
+        "manufacturerLink": {
+            "de-DE": "https://www.Web-SEO-Consulting.eu",
+            "en-GB": "https://www.Web-SEO-Consulting.eu"
         }
     },
     "require": {
-        "shopware/core": "~6.7.0"
+        "shopware/core": "~6.7.0",
+        "shopware/storefront": "~6.7.0"
     }
 }

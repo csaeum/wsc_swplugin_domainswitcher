@@ -18,6 +18,7 @@
             <ul class="wsc-cart-hint__list">
                 {% for alternative in wscDomainSwitcher.alternatives %}
                     <li class="wsc-cart-hint__item">
+                        {# nosemgrep: generic.html-templates.security.var-in-href.var-in-href -- URL is built server-side from the configured sales channel domain and SEO path, never from user input #}
                         <a href="{{ alternative.url }}" class="wsc-cart-hint__link" rel="noopener">
 
                             <span class="wsc-cart-hint__flag">

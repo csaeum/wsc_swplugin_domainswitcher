@@ -1,8 +1,22 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of wsc_swplugin_domainswitcher.
+ *
+ * (c) Christian Säum <Christian.Saeum@Web-SEO-Consulting.eu> - Web-SEO-Consulting.eu
+ *
+ * This source file is subject to the GNU Affero General Public License v3
+ * that is bundled with this source code in the file LICENSE.
+ */
 
 namespace WSC\WSCPluginSWDomainSwitcher\Service;
 
+use Shopware\Core\Content\Seo\SeoUrl\SeoUrlEntity;
 use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\DataAbstractionLayer\Entity;
+use Shopware\Core\Framework\DataAbstractionLayer\EntityCollection;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
@@ -12,9 +26,12 @@ use Shopware\Core\System\SystemConfig\SystemConfigService;
 
 class DomainSwitcherService
 {
+    /**
+     * @param EntityRepository<EntityCollection<Entity>> $groupRepository
+     * @param EntityRepository<EntityCollection<Entity>> $seoUrlRepository
+     */
     public function __construct(
         private readonly EntityRepository $groupRepository,
-        private readonly EntityRepository $salesChannelRepository,
         private readonly EntityRepository $seoUrlRepository,
         private readonly SystemConfigService $systemConfigService,
     ) {
@@ -50,16 +67,16 @@ class DomainSwitcherService
 
         $groups = $this->groupRepository->search($groupCriteria, $context);
 
-        if ($groups->count() === 0) {
+        if ($groups->getEntities()->count() === 0) {
             return [];
         }
 
         /** @var \WSC\WSCPluginSWDomainSwitcher\Core\Content\StorefrontGroup\StorefrontGroupEntity $group */
-        $group = $groups->first();
+        $group = $groups->getEntities()->first();
 
         $alternatives = [];
 
-        foreach ($group->getSalesChannels() as $salesChannel) {
+        foreach ($group->getSalesChannels() ?? [] as $salesChannel) {
             // Aktuellen Sales Channel überspringen
             if ($salesChannel->getId() === $currentSalesChannelId) {
                 continue;
@@ -124,18 +141,18 @@ class DomainSwitcherService
 
         $groups = $this->groupRepository->search($groupCriteria, $context);
 
-        if ($groups->count() === 0) {
+        if ($groups->getEntities()->count() === 0) {
             return [];
         }
 
         /** @var \WSC\WSCPluginSWDomainSwitcher\Core\Content\StorefrontGroup\StorefrontGroupEntity $group */
-        $group        = $groups->first();
+        $group        = $groups->getEntities()->first();
         $hreflangTags = [];
 
         // Internes Array mit salesChannelId für den x-default-Lookup
         $tagsInternal = [];
 
-        foreach ($group->getSalesChannels() as $salesChannel) {
+        foreach ($group->getSalesChannels() ?? [] as $salesChannel) {
             $isCurrent = ($salesChannel->getId() === $currentSalesChannelId);
 
             // Inaktive/Wartungs-SCs überspringen – den aktuellen SC immer einschließen
@@ -204,22 +221,13 @@ class DomainSwitcherService
     public function getDisplayConfig(string $salesChannelId): array
     {
         return [
-            'displayModeHeader' => (string) ($this->systemConfigService->get(
-                'WSCSWPluginDomainSwitcher.config.displayModeHeader',
-                $salesChannelId
-            ) ?? 'both'),
-            'displayModeFooter' => (string) ($this->systemConfigService->get(
-                'WSCSWPluginDomainSwitcher.config.displayModeFooter',
-                $salesChannelId
-            ) ?? 'both'),
+            'displayModeHeader' => $this->configString('WSCSWPluginDomainSwitcher.config.displayModeHeader', $salesChannelId, 'both'),
+            'displayModeFooter' => $this->configString('WSCSWPluginDomainSwitcher.config.displayModeFooter', $salesChannelId, 'both'),
             'showCartHint' => (bool) ($this->systemConfigService->get(
                 'WSCSWPluginDomainSwitcher.config.showCartHint',
                 $salesChannelId
             ) ?? true),
-            'flagStyle'    => (string) ($this->systemConfigService->get(
-                'WSCSWPluginDomainSwitcher.config.flagStyle',
-                $salesChannelId
-            ) ?? 'emoji'),
+            'flagStyle'    => $this->configString('WSCSWPluginDomainSwitcher.config.flagStyle', $salesChannelId, 'emoji'),
             'showInHeader' => (bool) ($this->systemConfigService->get(
                 'WSCSWPluginDomainSwitcher.config.showInHeader',
                 $salesChannelId
@@ -237,11 +245,12 @@ class DomainSwitcherService
     private function getPrimaryDomain(SalesChannelEntity $salesChannel): ?string
     {
         $domains = $salesChannel->getDomains();
-        if ($domains === null || $domains->count() === 0) {
+        $first = $domains?->first();
+        if ($first === null) {
             return null;
         }
 
-        return rtrim($domains->first()->getUrl(), '/');
+        return rtrim($first->getUrl(), '/');
     }
 
     /**
@@ -281,14 +290,17 @@ class DomainSwitcherService
 
         $sourceSeoUrls = $this->seoUrlRepository->search($sourceCriteria, $context);
 
-        if ($sourceSeoUrls->count() === 0) {
+        if ($sourceSeoUrls->getEntities()->count() === 0) {
             // Kein Treffer (z.B. Seite ohne SEO-URL) → Startseite des Ziels
             return $targetDomain . '/';
         }
 
-        $sourceSeoUrl = $sourceSeoUrls->first();
-        $foreignKey   = $sourceSeoUrl->getForeignKey();
-        $routeName    = $sourceSeoUrl->getRouteName();
+        $sourceSeoUrl = $sourceSeoUrls->getEntities()->first();
+        if (!$sourceSeoUrl instanceof SeoUrlEntity) {
+            return $targetDomain . '/';
+        }
+        $foreignKey = $sourceSeoUrl->getForeignKey();
+        $routeName  = $sourceSeoUrl->getRouteName();
 
         // Schritt 2: Gleiche Entität (foreignKey) im Ziel-Sales-Channel suchen
         $targetCriteria = new Criteria();
@@ -300,13 +312,18 @@ class DomainSwitcherService
 
         $targetSeoUrls = $this->seoUrlRepository->search($targetCriteria, $context);
 
-        if ($targetSeoUrls->count() === 0) {
+        if ($targetSeoUrls->getEntities()->count() === 0) {
             // Artikel/Kategorie nicht im Ziel-Storefront vorhanden → Startseite
             return $targetDomain . '/';
         }
 
+        $targetSeoUrl = $targetSeoUrls->getEntities()->first();
+        if (!$targetSeoUrl instanceof SeoUrlEntity) {
+            return $targetDomain . '/';
+        }
+
         // seoPathInfo ist ohne führenden Slash gespeichert
-        $targetSeoPath = ltrim($targetSeoUrls->first()->getSeoPathInfo(), '/');
+        $targetSeoPath = ltrim($targetSeoUrl->getSeoPathInfo(), '/');
 
         return $targetDomain . '/' . $targetSeoPath;
     }
@@ -397,5 +414,12 @@ class DomainSwitcherService
         $offset = 0x1F1E6 - ord('A');
 
         return mb_chr($offset + ord($isoCode[0])) . mb_chr($offset + ord($isoCode[1]));
+    }
+
+    private function configString(string $key, string $salesChannelId, string $default): string
+    {
+        $value = $this->systemConfigService->get($key, $salesChannelId);
+
+        return is_scalar($value) ? (string) $value : $default;
     }
 }
