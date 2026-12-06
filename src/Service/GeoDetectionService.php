@@ -1,11 +1,21 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of wsc_swplugin_domainswitcher.
+ *
+ * (c) Christian Säum <Christian.Saeum@Web-SEO-Consulting.eu> - Web-SEO-Consulting.eu
+ *
+ * This source file is subject to the GNU Affero General Public License v3
+ * that is bundled with this source code in the file LICENSE.
+ */
 
 namespace WSC\WSCPluginSWDomainSwitcher\Service;
 
 use Psr\Log\LoggerInterface;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Core\System\SystemConfig\SystemConfigService;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -18,13 +28,14 @@ class GeoDetectionService
     private const SESSION_KEY_RESPONSE = 'wsc_geo_matomo_response';
 
     /** Während getGeoBannerData() gesammelte Debug-Informationen */
+    /** @var array<string, mixed> */
     private array $debugInfo = [];
 
     /**
      * Gibt die beim letzten getGeoBannerData()-Aufruf gesammelten Debug-Daten zurück.
      * Nur im debugMode befüllt und sinnvoll auswertbar.
      *
-     * @return array{source: string, ip: string|null, rawCountryCode: string|null, sessionCacheHit: bool, matomoUrl: string|null, matomoResponse: array|null}
+     * @return array<string, mixed>
      */
     public function getDebugInfo(): array
     {
@@ -103,14 +114,8 @@ class GeoDetectionService
         }
 
         // Matomo-URL und Token müssen konfiguriert sein
-        $matomoUrl   = trim((string) ($this->systemConfigService->get(
-            'WSCSWPluginDomainSwitcher.config.matomoUrl',
-            $salesChannelId
-        ) ?? ''));
-        $matomoToken = trim((string) ($this->systemConfigService->get(
-            'WSCSWPluginDomainSwitcher.config.matomoToken',
-            $salesChannelId
-        ) ?? ''));
+        $matomoUrl   = trim($this->configString('WSCSWPluginDomainSwitcher.config.matomoUrl', $salesChannelId, ''));
+        $matomoToken = trim($this->configString('WSCSWPluginDomainSwitcher.config.matomoToken', $salesChannelId, ''));
 
         if ($matomoUrl === '' || $matomoToken === '') {
             $this->debugInfo['source'] = 'no_config';
@@ -156,10 +161,7 @@ class GeoDetectionService
         }
 
         // Flaggen-Stil aus der Plugin-Konfiguration
-        $flagStyle = (string) ($this->systemConfigService->get(
-            'WSCSWPluginDomainSwitcher.config.flagStyle',
-            $salesChannelId
-        ) ?? 'emoji');
+        $flagStyle = $this->configString('WSCSWPluginDomainSwitcher.config.flagStyle', $salesChannelId, 'emoji');
 
         return [
             'countryCode' => strtoupper($countryCode),
@@ -412,5 +414,12 @@ class GeoDetectionService
         } catch (\Throwable) {
             // Session nicht verfügbar – kein Cache
         }
+    }
+
+    private function configString(string $key, string $salesChannelId, string $default): string
+    {
+        $value = $this->systemConfigService->get($key, $salesChannelId);
+
+        return is_scalar($value) ? (string) $value : $default;
     }
 }
