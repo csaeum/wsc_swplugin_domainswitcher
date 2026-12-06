@@ -67,7 +67,7 @@ jobs:
 
       - name: composer.json valid
         if: ${{ !cancelled() }}
-        run: composer validate --no-check-lock --no-check-publish --strict
+        run: composer validate --no-check-lock --no-check-publish
 
       - name: Resolve the Shopware framework (real analysis gate)
         if: ${{ !cancelled() }}

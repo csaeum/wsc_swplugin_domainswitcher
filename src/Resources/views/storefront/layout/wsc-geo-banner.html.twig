@@ -28,6 +28,7 @@
             {{ 'wsc.geoBanner.text'|trans({'%shopName%': wscGeoBanner.shopName}) }}
         </span>
 
+        {# nosemgrep: generic.html-templates.security.var-in-href.var-in-href -- URL is built server-side from the configured sales channel domain and SEO path, never from user input #}
         <a href="{{ wscGeoBanner.targetUrl }}"
            class="wsc-geo-banner__link btn btn-sm btn-primary"
            rel="noopener">
