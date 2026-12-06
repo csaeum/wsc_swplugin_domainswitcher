@@ -1,0 +1,17 @@
+{% sw_extends '@Storefront/storefront/layout/header.html.twig' %}
+
+{% block base_header_inner %}
+    {% sw_include '@WSCSWPluginDomainSwitcher/storefront/layout/wsc-geo-banner.html.twig' %}
+
+    {% if wscDomainSwitcher is defined and wscDomainSwitcher.showInHeader %}
+        <div class="container" id="wscDomainSwitcherHeader">
+            <div class="row">
+                <div class="col-12">
+                    {% sw_include '@WSCSWPluginDomainSwitcher/storefront/layout/wsc-domain-switcher.html.twig' with { wscDisplayMode: wscDomainSwitcher.displayModeHeader } %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {{ parent() }}
+{% endblock %}

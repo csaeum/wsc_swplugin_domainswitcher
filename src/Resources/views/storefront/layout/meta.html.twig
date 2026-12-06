@@ -1,0 +1,26 @@
+{% sw_extends '@Storefront/storefront/layout/meta.html.twig' %}
+
+{#
+    hreflang-Tags für alle Sales Channels der Gruppe in den <head> schreiben.
+    Ermöglicht Suchmaschinen, die sprachspezifischen Versionen der aktuellen Seite
+    zu erkennen und korrekt zuzuordnen.
+
+    Beispiel-Output:
+      <link rel="alternate" hreflang="de-DE" href="https://shop.de/produkt-url" />
+      <link rel="alternate" hreflang="de-AT" href="https://shop.at/produkt-url-at" />
+      <link rel="alternate" hreflang="x-default" href="https://shop.de/produkt-url" />
+
+    Die Tags werden nur ausgegeben wenn der aktuelle Sales Channel einer Gruppe angehört.
+    x-default zeigt immer auf den ersten Sales Channel der Gruppe.
+#}
+{% block layout_head_meta_tags %}
+    {{ parent() }}
+
+    {% if wscDomainSwitcher is defined
+        and wscDomainSwitcher.hreflangTags is defined
+        and wscDomainSwitcher.hreflangTags is not empty %}
+        {% for tag in wscDomainSwitcher.hreflangTags %}
+            <link rel="alternate" hreflang="{{ tag.hreflang }}" href="{{ tag.url }}">
+        {% endfor %}
+    {% endif %}
+{% endblock %}

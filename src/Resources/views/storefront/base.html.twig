@@ -1,0 +1,17 @@
+{% sw_extends '@Storefront/storefront/base.html.twig' %}
+
+{#
+    Wir übergeben den echten Seitenpfad (z.B. /detail/abc123) als
+    Query-Parameter `wscPath` an die ESI-Sub-Requests für Header und Footer.
+    Dort kennt der Server normalerweise nur den ESI-Pfad (/_esi/global/header),
+    nicht die eigentliche Seite des Nutzers. So kann der DomainSwitcherService
+    die korrekte Ziel-URL per SEO-URL-Lookup aus der DB ermitteln.
+#}
+
+{% block base_esi_header %}
+    {{ render_esi(path('frontend.header', { headerParameters: headerParameters, wscPath: app.request.pathInfo }), { ignore_errors: false }) }}
+{% endblock %}
+
+{% block base_esi_footer %}
+    {{ render_esi(path('frontend.footer', { footerParameters: footerParameters, wscPath: app.request.pathInfo }), { ignore_errors: false }) }}
+{% endblock %}

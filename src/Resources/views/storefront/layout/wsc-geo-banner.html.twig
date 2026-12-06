@@ -1,0 +1,45 @@
+{#
+    Geo-Banner – serverseitig gerendert, initial versteckt (display:none).
+    Wird erst per JavaScript nach dem Seitenladen eingeblendet → kein CLS.
+    Angezeigt wenn der Besucher laut Matomo-IP-Geolokalisierung zu einem
+    anderen Sales Channel der Gruppe gehört.
+
+    Benötigte Variable: wscGeoBanner (Array mit countryIso, flagEmoji, flagStyle, shopName, targetUrl)
+    Gesetzt durch: StorefrontSubscriber → GeoDetectionService
+#}
+{% if wscGeoBanner is defined and wscGeoBanner is not null %}
+<div id="wscGeoBanner"
+     class="wsc-geo-banner"
+     style="display:none;"
+     aria-hidden="true"
+     aria-live="polite"
+     data-geo-banner="true">
+    <div class="container wsc-geo-banner__inner">
+
+        <span class="wsc-geo-banner__flag">
+            {% sw_include '@WSCSWPluginDomainSwitcher/storefront/layout/wsc-flag.html.twig' with {
+                flagStyle: wscGeoBanner.flagStyle,
+                isoLower:  wscGeoBanner.countryIso,
+                emoji:     wscGeoBanner.flagEmoji
+            } only %}
+        </span>
+
+        <span class="wsc-geo-banner__text">
+            {{ 'wsc.geoBanner.text'|trans({'%shopName%': wscGeoBanner.shopName}) }}
+        </span>
+
+        <a href="{{ wscGeoBanner.targetUrl }}"
+           class="wsc-geo-banner__link btn btn-sm btn-primary"
+           rel="noopener">
+            {{ 'wsc.geoBanner.linkText'|trans }}
+        </a>
+
+        <button type="button"
+                class="wsc-geo-banner__close"
+                aria-label="{{ 'wsc.geoBanner.close'|trans }}">
+            &times;
+        </button>
+
+    </div>
+</div>
+{% endif %}

@@ -1,0 +1,17 @@
+{#
+    Wiederverwendbares Partial für die Flaggen-Ausgabe.
+    Wählt automatisch zwischen Unicode-Emoji und direktem SVG-Bild (flag-icons).
+
+    Erwartet folgende Variablen (aus dem aufrufenden Template):
+      - flagStyle:  'emoji' oder 'flag-icons'
+      - isoLower:   Ländercode in Kleinbuchstaben (z.B. 'de')
+      - emoji:      Unicode-Flaggen-Emoji (z.B. 🇩🇪)
+
+    Hinweis: flag-icons wird als <img>-Tag eingebunden, nicht als CSS-Sprite-Klasse.
+    So sind die Flaggen unabhängig vom Theme-CSS und können nicht überschrieben werden.
+#}
+{% if flagStyle == 'flag-icons' %}
+    <span class="fi fi-{{ isoLower }}" aria-hidden="true"></span>
+{% elseif emoji is not empty %}
+    <span aria-hidden="true">{{ emoji }}</span>
+{% endif %}

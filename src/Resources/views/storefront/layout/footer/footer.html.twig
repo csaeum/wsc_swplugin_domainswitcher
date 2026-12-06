@@ -1,0 +1,18 @@
+{% sw_extends '@Storefront/storefront/layout/footer/footer.html.twig' %}
+
+{# Domain-Switcher als eigene Bootstrap-Row vor der MwSt.-Anzeige #}
+{% block layout_footer_vat %}
+    {# Domain-Switcher: nur anzeigen wenn in der Plugin-Konfiguration aktiviert #}
+    {% if wscDomainSwitcher is defined and wscDomainSwitcher.showInFooter %}
+        <div class="container" id="wscDomainSwitcherFooter">
+            <div class="row">
+                <div class="col-12">
+                    {% sw_include '@WSCSWPluginDomainSwitcher/storefront/layout/wsc-domain-switcher.html.twig' with { wscDisplayMode: wscDomainSwitcher.displayModeFooter } %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {{ parent() }}
+
+{% endblock %}

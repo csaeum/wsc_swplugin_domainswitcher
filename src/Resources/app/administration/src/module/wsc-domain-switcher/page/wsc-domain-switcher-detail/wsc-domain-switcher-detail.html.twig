@@ -1,0 +1,73 @@
+{% block wsc_domain_switcher_detail %}
+<sw-page class="wsc-domain-switcher-detail">
+
+    {% block wsc_domain_switcher_detail_header %}
+    <template #smart-bar-header>
+        <h2>{{ pageTitle }}</h2>
+    </template>
+    {% endblock %}
+
+    {% block wsc_domain_switcher_detail_actions %}
+    <template #smart-bar-actions>
+        <sw-button @click="onCancel" :disabled="isLoading">
+            {{ $tc('wsc-domain-switcher.detail.buttonCancel') }}
+        </sw-button>
+        <sw-button-process
+            variant="primary"
+            :isLoading="isLoading"
+            :processSuccess="isSaveSuccessful"
+            @process-finish="isSaveSuccessful = false"
+            @click.native="onSave">
+            {{ $tc('wsc-domain-switcher.detail.buttonSave') }}
+        </sw-button-process>
+    </template>
+    {% endblock %}
+
+    {% block wsc_domain_switcher_detail_content %}
+    <template #content>
+        <sw-card-view v-if="group">
+
+            <sw-card :title="$tc('wsc-domain-switcher.detail.titleEdit')" :isLoading="isLoading">
+
+                {% block wsc_domain_switcher_detail_field_name %}
+                <sw-text-field
+                    v-model:value="group.name"
+                    :label="$tc('wsc-domain-switcher.detail.labelName')"
+                    :placeholder="$tc('wsc-domain-switcher.detail.placeholderName')"
+                    required />
+                {% endblock %}
+
+                {% block wsc_domain_switcher_detail_field_active %}
+                <sw-switch-field
+                    v-model:value="group.active"
+                    :label="$tc('wsc-domain-switcher.detail.labelActive')" />
+                {% endblock %}
+
+                {% block wsc_domain_switcher_detail_field_sales_channels %}
+                <sw-entity-multi-select
+                    v-model:entityCollection="group.salesChannels"
+                    :label="$tc('wsc-domain-switcher.detail.labelSalesChannels')"
+                    :placeholder="$tc('wsc-domain-switcher.detail.placeholderSalesChannels')"
+                    entityName="sales_channel"
+                    :criteria="salesChannelCriteria"
+                    labelProperty="name" />
+                {% endblock %}
+
+                {% block wsc_domain_switcher_detail_field_x_default %}
+                <sw-single-select
+                    v-model:value="group.xDefaultSalesChannelId"
+                    :options="xDefaultOptions"
+                    :label="$tc('wsc-domain-switcher.detail.labelXDefault')"
+                    :placeholder="$tc('wsc-domain-switcher.detail.placeholderXDefault')"
+                    value-property="id"
+                    label-property="name" />
+                {% endblock %}
+
+            </sw-card>
+
+        </sw-card-view>
+    </template>
+    {% endblock %}
+
+</sw-page>
+{% endblock %}

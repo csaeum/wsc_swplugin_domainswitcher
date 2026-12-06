@@ -1,0 +1,32 @@
+{
+    "wsc-domain-switcher": {
+        "title": "Domain Switcher",
+        "list": {
+            "title": "Storefront-Gruppen",
+            "buttonCreate": "Gruppe erstellen",
+            "columnName": "Gruppenname",
+            "columnActive": "Aktiv",
+            "columnSalesChannels": "Storefronts",
+            "emptyState": "Noch keine Gruppen angelegt."
+        },
+        "detail": {
+            "titleCreate": "Neue Gruppe erstellen",
+            "titleEdit": "Gruppe bearbeiten",
+            "labelName": "Gruppenname",
+            "labelActive": "Aktiv",
+            "labelSalesChannels": "Zugeordnete Storefronts",
+            "placeholderName": "z. B. DACH oder International",
+            "placeholderSalesChannels": "Storefronts auswählen…",
+            "labelXDefault": "x-default Domain",
+            "placeholderXDefault": "x-default auswählen…",
+            "buttonSave": "Speichern",
+            "buttonCancel": "Abbrechen"
+        },
+        "notification": {
+            "saveSuccess": "Gruppe wurde gespeichert.",
+            "saveError": "Gruppe konnte nicht gespeichert werden.",
+            "deleteSuccess": "Gruppe wurde gelöscht.",
+            "deleteError": "Gruppe konnte nicht gelöscht werden."
+        }
+    }
+}

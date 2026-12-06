@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
+
+    <card>
+        <title>Domain Switcher</title>
+        <title lang="de-DE">Domain Switcher</title>
+
+        <!-- Darstellungsmodus Header: Flaggen, Text oder beides -->
+        <input-field type="single-select">
+            <name>displayModeHeader</name>
+            <label>Header: Darstellungsmodus</label>
+            <label lang="de-DE">Header: Darstellungsmodus</label>
+            <label lang="en-GB">Header: Display mode</label>
+            <options>
+                <option>
+                    <id>flags</id>
+                    <name>Nur Flaggen</name>
+                    <name lang="en-GB">Flags only</name>
+                </option>
+                <option>
+                    <id>text</id>
+                    <name>Nur Text</name>
+                    <name lang="en-GB">Text only</name>
+                </option>
+                <option>
+                    <id>both</id>
+                    <name>Flaggen + Text</name>
+                    <name lang="en-GB">Flags + Text</name>
+                </option>
+            </options>
+            <defaultValue>both</defaultValue>
+        </input-field>
+
+        <!-- Darstellungsmodus Footer: Flaggen, Text oder beides -->
+        <input-field type="single-select">
+            <name>displayModeFooter</name>
+            <label>Footer: Darstellungsmodus</label>
+            <label lang="de-DE">Footer: Darstellungsmodus</label>
+            <label lang="en-GB">Footer: Display mode</label>
+            <options>
+                <option>
+                    <id>flags</id>
+                    <name>Nur Flaggen</name>
+                    <name lang="en-GB">Flags only</name>
+                </option>
+                <option>
+                    <id>text</id>
+                    <name>Nur Text</name>
+                    <name lang="en-GB">Text only</name>
+                </option>
+                <option>
+                    <id>both</id>
+                    <name>Flaggen + Text</name>
+                    <name lang="en-GB">Flags + Text</name>
+                </option>
+            </options>
+            <defaultValue>both</defaultValue>
+        </input-field>
+
+        <!-- Warenkorb-Hinweis ein-/ausschalten -->
+        <input-field type="bool">
+            <name>showCartHint</name>
+            <label>Warenkorb-Hinweis anzeigen</label>
+            <label lang="de-DE">Warenkorb-Hinweis anzeigen</label>
+            <label lang="en-GB">Show cart hint</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+
+        <!-- Flaggen-Darstellung: Unicode-Emoji oder CSS-Sprite (flag-icons) -->
+        <input-field type="single-select">
+            <name>flagStyle</name>
+            <label>Flaggen-Stil</label>
+            <label lang="de-DE">Flaggen-Stil</label>
+            <label lang="en-GB">Flag style</label>
+            <helpText>Unicode-Emoji funktioniert überall, aber nicht auf Windows 10. CSS-Sprite (flag-icons) zeigt einheitliche Flaggen auf allen Betriebssystemen – erfordert die abgelegten flag-icons-Dateien im Plugin.</helpText>
+            <helpText lang="en-GB">Unicode emoji works everywhere but not on Windows 10. CSS sprite (flag-icons) shows consistent flags on all operating systems – requires the flag-icons files placed in the plugin.</helpText>
+            <options>
+                <option>
+                    <id>emoji</id>
+                    <name>Unicode Emoji (Standard)</name>
+                    <name lang="en-GB">Unicode Emoji (default)</name>
+                </option>
+                <option>
+                    <id>flag-icons</id>
+                    <name>CSS Sprite (flag-icons, plattformübergreifend)</name>
+                    <name lang="en-GB">CSS Sprite (flag-icons, cross-platform)</name>
+                </option>
+            </options>
+            <defaultValue>emoji</defaultValue>
+        </input-field>
+
+        <!-- Debug-Modus: Gibt im Frontend und im Log zusätzliche Informationen aus -->
+        <input-field type="bool">
+            <name>debugMode</name>
+            <label>Debug-Modus aktivieren</label>
+            <label lang="de-DE">Debug-Modus aktivieren</label>
+            <label lang="en-GB">Enable debug mode</label>
+            <helpText>Gibt im Storefront eine Debug-Box und im Shopware-Log (var/log/) zusätzliche Informationen aus. Nur für die Entwicklung aktivieren!</helpText>
+            <helpText lang="en-GB">Outputs a debug box in the storefront and additional info in the Shopware log (var/log/). Only enable during development!</helpText>
+            <defaultValue>false</defaultValue>
+        </input-field>
+
+        <!-- Domain-Switcher im Header anzeigen -->
+        <input-field type="bool">
+            <name>showInHeader</name>
+            <label>Im Header anzeigen</label>
+            <label lang="de-DE">Im Header anzeigen</label>
+            <label lang="en-GB">Show in header</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+
+        <!-- Domain-Switcher im Footer anzeigen -->
+        <input-field type="bool">
+            <name>showInFooter</name>
+            <label>Im Footer anzeigen</label>
+            <label lang="de-DE">Im Footer anzeigen</label>
+            <label lang="en-GB">Show in footer</label>
+            <defaultValue>true</defaultValue>
+        </input-field>
+
+    </card>
+
+    <card>
+        <title>Geo-Banner (Matomo)</title>
+        <title lang="de-DE">Geo-Banner (Matomo)</title>
+
+        <!-- Geo-Banner aktivieren/deaktivieren -->
+        <input-field type="bool">
+            <name>geoBannerEnabled</name>
+            <label>Geo-Banner aktivieren</label>
+            <label lang="de-DE">Geo-Banner aktivieren</label>
+            <label lang="en-GB">Enable Geo Banner</label>
+            <helpText>Zeigt Besuchern aus anderen Ländern einen Hinweis-Banner zum passenden Storefront an.</helpText>
+            <helpText lang="en-GB">Shows visitors from other countries a hint banner linking to the matching storefront.</helpText>
+            <defaultValue>false</defaultValue>
+        </input-field>
+
+        <!-- Matomo Basis-URL (ohne abschließenden Slash) -->
+        <input-field type="text">
+            <name>matomoUrl</name>
+            <label>Matomo Basis-URL</label>
+            <label lang="de-DE">Matomo Basis-URL</label>
+            <label lang="en-GB">Matomo base URL</label>
+            <helpText>URL der Matomo-Instanz, z.B. https://analytics.example.com – ohne abschließenden Slash.</helpText>
+            <helpText lang="en-GB">URL of the Matomo instance, e.g. https://analytics.example.com – without trailing slash.</helpText>
+            <defaultValue></defaultValue>
+        </input-field>
+
+        <!-- Matomo API-Token – wird NUR serverseitig verwendet, nie im Browser sichtbar -->
+        <input-field type="password">
+            <name>matomoToken</name>
+            <label>Matomo API-Token</label>
+            <label lang="de-DE">Matomo API-Token</label>
+            <label lang="en-GB">Matomo API Token</label>
+            <helpText>Der Token wird ausschließlich serverseitig für die IP-Geolokalisierung verwendet und erscheint nie im Browser-Quellcode.</helpText>
+            <helpText lang="en-GB">The token is used exclusively server-side for IP geolocation and never appears in the browser source code.</helpText>
+            <defaultValue></defaultValue>
+        </input-field>
+
+    </card>
+
+</config>

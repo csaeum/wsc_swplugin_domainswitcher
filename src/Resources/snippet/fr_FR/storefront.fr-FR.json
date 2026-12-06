@@ -1,0 +1,17 @@
+{
+    "wsc": {
+        "domainSwitcher": {
+            "ariaLabel": "Passer à une autre boutique"
+        },
+        "cartHint": {
+            "title": "Nous avons aussi des boutiques près de chez vous 🌍",
+            "shipsTo": "Livraison vers",
+            "tooltip": "D'autres boutiques disponibles"
+        },
+        "geoBanner": {
+            "text": "Vous semblez venir d'un autre pays. Visitez %shopName% !",
+            "linkText": "Changer de boutique →",
+            "close": "Fermer"
+        }
+    }
+}

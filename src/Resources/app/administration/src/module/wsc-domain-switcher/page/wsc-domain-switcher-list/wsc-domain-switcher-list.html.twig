@@ -1,0 +1,56 @@
+{% block wsc_domain_switcher_list %}
+<sw-page class="wsc-domain-switcher-list">
+
+    {% block wsc_domain_switcher_list_header %}
+    <template #smart-bar-header>
+        <h2>{{ $tc('wsc-domain-switcher.list.title') }}</h2>
+    </template>
+    {% endblock %}
+
+    {% block wsc_domain_switcher_list_actions %}
+    <template #smart-bar-actions>
+        <sw-button variant="primary" @click="onCreateGroup">
+            {{ $tc('wsc-domain-switcher.list.buttonCreate') }}
+        </sw-button>
+    </template>
+    {% endblock %}
+
+    {% block wsc_domain_switcher_list_content %}
+    <template #content>
+        <sw-data-grid
+            :dataSource="groups"
+            :columns="columns"
+            :isLoading="isLoading"
+            :showSettings="false"
+            identifier="wsc-domain-switcher-list">
+
+            {% block wsc_domain_switcher_list_column_active %}
+            <template #column-active="{ item }">
+                <sw-icon
+                    v-if="item.active"
+                    name="regular-checkmark-circle"
+                    color="#37d046"
+                    small />
+                <sw-icon
+                    v-else
+                    name="regular-times-circle"
+                    color="#de294c"
+                    small />
+            </template>
+            {% endblock %}
+
+            {% block wsc_domain_switcher_list_column_actions %}
+            <template #actions="{ item }">
+                <sw-context-menu-item
+                    :routerLink="{ name: 'wsc.domain.switcher.detail', params: { id: item.id } }">
+                    {{ $tc('global.default.edit') }}
+                </sw-context-menu-item>
+            </template>
+            {% endblock %}
+
+        </sw-data-grid>
+    </template>
+    {% endblock %}
+
+</sw-page>
+{% endblock %}

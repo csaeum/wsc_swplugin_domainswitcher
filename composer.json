@@ -1,0 +1,33 @@
+{
+    "name": "wsc/sw-plugin-domain-switcher",
+    "description": "WSC | Domain Switcher",
+    "type": "shopware-platform-plugin",
+    "version": "1.4.5",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Christian Säum",
+            "email": "Christian.Saeum@Web-SEO-Consulting.eu"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "WSC\\WSCPluginSWDomainSwitcher\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "WSC\\WSCPluginSWDomainSwitcher\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "shopware-plugin-class": "WSC\\WSCPluginSWDomainSwitcher\\WSCSWPluginDomainSwitcher",
+        "label": {
+            "de-DE": "WSC | Domain Switcher",
+            "en-GB": "WSC | Domain Switcher"
+        }
+    },
+    "require": {
+        "shopware/core": "~6.7.0"
+    }
+}

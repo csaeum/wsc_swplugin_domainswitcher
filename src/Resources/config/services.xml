@@ -1,0 +1,52 @@
+<?xml version="1.0" ?>
+
+<container xmlns="http://symfony.com/schema/dic/services"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://symfony.com/schema/dic/services http://symfony.com/schema/dic/services/services-1.0.xsd">
+
+    <services>
+
+        <!-- Entity-Definition: Storefront-Gruppen -->
+        <service id="WSC\WSCPluginSWDomainSwitcher\Core\Content\StorefrontGroup\StorefrontGroupDefinition">
+            <tag name="shopware.entity.definition" entity="wsc_domain_switcher_group"/>
+        </service>
+
+        <!-- Entity-Definition: Zuordnung Gruppe ↔ Sales Channel -->
+        <service id="WSC\WSCPluginSWDomainSwitcher\Core\Content\StorefrontGroup\StorefrontGroupSalesChannelDefinition">
+            <tag name="shopware.entity.definition" entity="wsc_domain_switcher_group_sales_channel"/>
+        </service>
+
+        <!-- Service: Ermittelt alternative Storefronts und löst Ziel-URLs auf -->
+        <service id="WSC\WSCPluginSWDomainSwitcher\Service\DomainSwitcherService">
+            <argument type="service" id="wsc_domain_switcher_group.repository"/>
+            <argument type="service" id="sales_channel.repository"/>
+            <argument type="service" id="seo_url.repository"/>
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+        </service>
+
+        <!-- Service: Serverseitige IP-Geolokalisierung via Matomo API für den Geo-Banner -->
+        <service id="WSC\WSCPluginSWDomainSwitcher\Service\GeoDetectionService">
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+            <argument type="service" id="monolog.logger"/>
+            <argument type="service" id="request_stack"/>
+            <argument type="service" id="http_client"/>
+            <argument type="service" id="WSC\WSCPluginSWDomainSwitcher\Service\DomainSwitcherService"/>
+        </service>
+
+        <!-- Subscriber: Injiziert Domain-Switcher-Daten in jeden Storefront-Render -->
+        <service id="WSC\WSCPluginSWDomainSwitcher\Subscriber\StorefrontSubscriber">
+            <argument type="service" id="WSC\WSCPluginSWDomainSwitcher\Service\DomainSwitcherService"/>
+            <argument type="service" id="monolog.logger"/>
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+            <argument type="service" id="WSC\WSCPluginSWDomainSwitcher\Service\GeoDetectionService"/>
+            <tag name="kernel.event_subscriber"/>
+        </service>
+
+        <!--
+            Snippets werden in Shopware 6.7 automatisch aus src/Resources/snippet/**/*.json
+            geladen. Der ISO-Code wird aus dem Dateinamen extrahiert (z.B. storefront.de-DE.json
+            → ISO de-DE). Eine explizite Service-Registrierung ist nicht mehr erforderlich.
+        -->
+
+    </services>
+</container>

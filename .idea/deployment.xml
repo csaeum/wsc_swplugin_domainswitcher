@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="PublishConfigData" serverName="Lokal" remoteFilesAllowedToDisappearOnAutoupload="false">
+    <serverData>
+      <paths name="Lokal">
+        <serverdata>
+          <mappings>
+            <mapping deploy="ddev/sw6-plugin/custom/plugins/WSC_SWPlugin_DomainSwitcher" local="$PROJECT_DIR$" web="/" />
+          </mappings>
+        </serverdata>
+      </paths>
+      <paths name="PL-Erde">
+        <serverdata>
+          <mappings>
+            <mapping deploy="/home/dockeradmin/docker-stacks/projektleder-sw6/volumes/html/custom/plugins/wsc_swplugin_domainswitcher" local="$PROJECT_DIR$" web="/" />
+          </mappings>
+        </serverdata>
+      </paths>
+    </serverData>
+  </component>
+</project>
