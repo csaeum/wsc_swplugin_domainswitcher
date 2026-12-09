@@ -1,46 +1,23 @@
 {#
-    Geo-Banner – serverseitig gerendert, initial versteckt (display:none).
-    Wird erst per JavaScript nach dem Seitenladen eingeblendet → kein CLS.
-    Angezeigt wenn der Besucher laut Matomo-IP-Geolokalisierung zu einem
-    anderen Sales Channel der Gruppe gehört.
+    Geo-Banner – Platzhalter, initial versteckt (display:none).
 
-    Benötigte Variable: wscGeoBanner (Array mit countryIso, flagEmoji, flagStyle, shopName, targetUrl)
-    Gesetzt durch: StorefrontSubscriber → GeoDetectionService
+    Die Seite (inklusive ESI-Header) wird für alle Besucher gecacht und enthält deshalb keine
+    besucherbezogenen Daten. Das JavaScript lädt den Banner nach dem Seitenladen über die nicht
+    gecachte Route frontend.wsc.geo-banner und blendet ihn ein → kein CLS, kein Cache-Leck.
+
+    Benötigte Variable: wscGeoBannerPlaceholder (enabled, path)
+    Gesetzt durch: StorefrontSubscriber
 #}
-{% if wscGeoBanner is defined and wscGeoBanner is not null %}
-<div id="wscGeoBanner"
-     class="wsc-geo-banner"
-     style="display:none;"
-     aria-hidden="true"
-     aria-live="polite"
-     data-geo-banner="true">
-    <div class="container wsc-geo-banner__inner">
-
-        <span class="wsc-geo-banner__flag">
-            {% sw_include '@WSCSWPluginDomainSwitcher/storefront/layout/wsc-flag.html.twig' with {
-                flagStyle: wscGeoBanner.flagStyle,
-                isoLower:  wscGeoBanner.countryIso,
-                emoji:     wscGeoBanner.flagEmoji
-            } only %}
-        </span>
-
-        <span class="wsc-geo-banner__text">
-            {{ 'wsc.geoBanner.text'|trans({'%shopName%': wscGeoBanner.shopName}) }}
-        </span>
-
-        {# nosemgrep: generic.html-templates.security.var-in-href.var-in-href -- URL is built server-side from the configured sales channel domain and SEO path, never from user input #}
-        <a href="{{ wscGeoBanner.targetUrl }}"
-           class="wsc-geo-banner__link btn btn-sm btn-primary"
-           rel="noopener">
-            {{ 'wsc.geoBanner.linkText'|trans }}
-        </a>
-
-        <button type="button"
-                class="wsc-geo-banner__close"
-                aria-label="{{ 'wsc.geoBanner.close'|trans }}">
-            &times;
-        </button>
-
-    </div>
-</div>
+{% if wscGeoBannerPlaceholder is defined and wscGeoBannerPlaceholder.enabled %}
+    {% set geoBannerOptions = {
+        url: path('frontend.wsc.geo-banner'),
+        path: wscGeoBannerPlaceholder.path,
+    } %}
+    <div id="wscGeoBanner"
+         class="wsc-geo-banner"
+         style="display:none;"
+         aria-hidden="true"
+         aria-live="polite"
+         data-geo-banner="true"
+         data-geo-banner-options="{{ geoBannerOptions|json_encode }}"></div>
 {% endif %}

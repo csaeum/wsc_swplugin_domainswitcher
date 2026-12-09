@@ -24,24 +24,6 @@ class GeoDetectionService
     /** Schlüssel in der PHP-Session für den gecachten Länder-Code */
     private const SESSION_KEY = 'wsc_geo_country';
 
-    /** Schlüssel in der PHP-Session für die gecachte Matomo-Antwort (nur Debug) */
-    private const SESSION_KEY_RESPONSE = 'wsc_geo_matomo_response';
-
-    /** Während getGeoBannerData() gesammelte Debug-Informationen */
-    /** @var array<string, mixed> */
-    private array $debugInfo = [];
-
-    /**
-     * Gibt die beim letzten getGeoBannerData()-Aufruf gesammelten Debug-Daten zurück.
-     * Nur im debugMode befüllt und sinnvoll auswertbar.
-     *
-     * @return array<string, mixed>
-     */
-    public function getDebugInfo(): array
-    {
-        return $this->debugInfo;
-    }
-
     public function __construct(
         private readonly SystemConfigService $systemConfigService,
         private readonly LoggerInterface $logger,
@@ -71,25 +53,12 @@ class GeoDetectionService
     ): ?array {
         $salesChannelId = $salesChannelContext->getSalesChannel()->getId();
 
-        // Debug-Infos zurücksetzen
-        $this->debugInfo = [
-            'source'          => 'unknown',
-            'ip'              => null,
-            'rawCountryCode'  => null,
-            'sessionCacheHit' => false,
-            'matomoUrl'       => null,
-            'matomoResponse'  => null,
-        ];
-
         // Test-Modus: ?wsc_geo_test=AT – nur bei aktivem Debug-Modus
-        // Schreibt den Test-Code in die Session, damit auch ESI-Sub-Requests
-        // (die den Query-Parameter nicht kennen) den Testbanner anzeigen.
+        // Schreibt den Test-Code in die Session, damit der Testbanner auch auf Seiten
+        // ohne den Query-Parameter angezeigt wird.
         if ($debugMode) {
             $testCountryCode = $this->getTestCountryCode();
             if ($testCountryCode !== null) {
-                $this->debugInfo['source']         = 'test_mode';
-                $this->debugInfo['rawCountryCode'] = $testCountryCode;
-
                 $this->logger->info('[WSC DomainSwitcher] Geo-Banner TEST-MODUS aktiv', [
                     'forcedCountryCode' => $testCountryCode,
                 ]);
@@ -108,8 +77,6 @@ class GeoDetectionService
         );
 
         if (!$geoBannerEnabled) {
-            $this->debugInfo['source'] = 'disabled';
-
             return null;
         }
 
@@ -118,8 +85,6 @@ class GeoDetectionService
         $matomoToken = trim($this->configString('WSCSWPluginDomainSwitcher.config.matomoToken', $salesChannelId, ''));
 
         if ($matomoUrl === '' || $matomoToken === '') {
-            $this->debugInfo['source'] = 'no_config';
-
             return null;
         }
 
@@ -200,7 +165,7 @@ class GeoDetectionService
 
     /**
      * Gibt den 2-buchstabigen ISO-Länder-Code des Besuchers zurück.
-     * Ergebnis wird für die Dauer der PHP-Session gecacht.
+     * Ergebnis wird für die Dauer der PHP-Session gecacht (nur in der nicht gecachten Banner-Route).
      */
     private function resolveCountryCode(string $matomoUrl, string $matomoToken, bool $debugMode): ?string
     {
@@ -208,45 +173,10 @@ class GeoDetectionService
         try {
             $session = $this->requestStack->getSession();
             if ($session->has(self::SESSION_KEY)) {
-                /** @var string|false $cached */
                 $cached = $session->get(self::SESSION_KEY);
 
-                // Im Debug-Modus immer IP, Matomo-URL und gespeicherte Antwort anzeigen
-                if ($debugMode) {
-                    $ip = $this->resolveVisitorIp();
-                    $this->debugInfo['ip'] = $ip;
-
-                    if ($ip !== null) {
-                        $fullUrl = rtrim($matomoUrl, '/') . '/index.php?' . http_build_query([
-                            'module'     => 'API',
-                            'method'     => 'UserCountry.getLocationFromIP',
-                            'ip'         => $ip,
-                            'token_auth' => $matomoToken,
-                            'format'     => 'JSON',
-                        ]);
-                        $this->debugInfo['matomoUrl'] = preg_replace('/token_auth=[^&]+/', 'token_auth=***', $fullUrl);
-                    }
-
-                    // Gespeicherte Matomo-Antwort aus Session laden (vom letzten echten API-Call)
-                    if ($session->has(self::SESSION_KEY_RESPONSE)) {
-                        $this->debugInfo['matomoResponse'] = $session->get(self::SESSION_KEY_RESPONSE);
-                    }
-                }
-
-                // false = in dieser Session wurde bereits geprüft, kein Treffer
-                if ($cached === false || $cached === '' || $cached === 'false') {
-                    $this->debugInfo['source']          = 'session_cache';
-                    $this->debugInfo['sessionCacheHit'] = true;
-                    $this->debugInfo['rawCountryCode']  = '(leer – kein Treffer gecacht)';
-
-                    return null;
-                }
-
-                $this->debugInfo['source']          = 'session_cache';
-                $this->debugInfo['sessionCacheHit'] = true;
-                $this->debugInfo['rawCountryCode']  = (string) $cached;
-
-                return (string) $cached;
+                // Leer = in dieser Session wurde bereits geprüft, kein Treffer
+                return is_string($cached) && $cached !== '' ? $cached : null;
             }
         } catch (\Throwable) {
             // Session nicht verfügbar (z.B. CLI) – kein Cache möglich
@@ -256,14 +186,10 @@ class GeoDetectionService
         $ip = $this->resolveVisitorIp();
 
         if ($ip === null) {
-            $this->debugInfo['source'] = 'no_ip';
             $this->cacheCountryCode('');
 
             return null;
         }
-
-        $this->debugInfo['source'] = 'matomo_api';
-        $this->debugInfo['ip']     = $ip;
 
         if ($debugMode) {
             $this->logger->info('[WSC DomainSwitcher] Geo-Lookup via Matomo', ['ip' => $ip]);
@@ -348,7 +274,6 @@ class GeoDetectionService
         ]);
 
         $maskedUrl = preg_replace('/token_auth=[^&]+/', 'token_auth=***', $url);
-        $this->debugInfo['matomoUrl'] = $maskedUrl;
 
         try {
             $response = $this->httpClient->request('GET', $url, [
@@ -356,16 +281,6 @@ class GeoDetectionService
             ]);
 
             $data = $response->toArray(false);
-
-            // Raw-Response für Debug-Ausgabe speichern
-            $this->debugInfo['matomoResponse'] = $data;
-
-            // Antwort in Session cachen damit sie auch bei späteren Cache-Treffern im Debug sichtbar ist
-            try {
-                $this->requestStack->getSession()->set(self::SESSION_KEY_RESPONSE, $data);
-            } catch (\Throwable) {
-                // Session nicht verfügbar – kein Cache
-            }
 
             $countryCode = $data['country_code'] ?? null;
 
@@ -379,8 +294,6 @@ class GeoDetectionService
                 return null;
             }
 
-            $this->debugInfo['rawCountryCode'] = strtoupper($countryCode);
-
             if ($debugMode) {
                 $this->logger->info('[WSC DomainSwitcher] Matomo: Länder-Code ermittelt', [
                     'ip'          => $ip,
@@ -390,8 +303,6 @@ class GeoDetectionService
 
             return strtoupper($countryCode);
         } catch (\Throwable $e) {
-            $this->debugInfo['matomoResponse'] = ['error' => $e->getMessage()];
-
             if ($debugMode) {
                 $this->logger->error('[WSC DomainSwitcher] Matomo API-Fehler', [
                     'message' => $e->getMessage(),

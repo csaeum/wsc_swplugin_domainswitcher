@@ -32,13 +32,21 @@
             <argument type="service" id="WSC\WSCPluginSWDomainSwitcher\Service\DomainSwitcherService"/>
         </service>
 
-        <!-- Subscriber: Injiziert Domain-Switcher-Daten in jeden Storefront-Render -->
+        <!-- Subscriber: Injiziert Domain-Switcher-Daten (besucherunabhängig) in jeden Storefront-Render -->
         <service id="WSC\WSCPluginSWDomainSwitcher\Subscriber\StorefrontSubscriber">
             <argument type="service" id="WSC\WSCPluginSWDomainSwitcher\Service\DomainSwitcherService"/>
             <argument type="service" id="monolog.logger"/>
             <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
-            <argument type="service" id="WSC\WSCPluginSWDomainSwitcher\Service\GeoDetectionService"/>
             <tag name="kernel.event_subscriber"/>
+        </service>
+
+        <!-- Controller: Geo-Banner pro Besucher, nicht im HTTP-Cache -->
+        <service id="WSC\WSCPluginSWDomainSwitcher\Storefront\Controller\GeoBannerController" public="true">
+            <argument type="service" id="WSC\WSCPluginSWDomainSwitcher\Service\GeoDetectionService"/>
+            <argument type="service" id="Shopware\Core\System\SystemConfig\SystemConfigService"/>
+            <call method="setContainer">
+                <argument type="service" id="service_container"/>
+            </call>
         </service>
 
         <!--

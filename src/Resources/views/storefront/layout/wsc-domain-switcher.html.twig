@@ -17,62 +17,10 @@
             </ul>
         {% endif %}
 
-        {# Geo-Banner-Status #}
+        {# Geo-Banner: besucherbezogene Daten (IP, Land, Matomo-Antwort) stehen nie im HTML, nur im Shopware-Log #}
         <hr style="margin:6px 0;border-color:#ffc107;">
-        <strong>Geo-Banner:</strong>
-        {% if wscGeoBanner is defined and wscGeoBanner is not null %}
-            <span style="color:green;">● AKTIV</span>
-            {% if app.request.query.get('wsc_geo_test') %}
-                <span style="background:#dc3545;color:#fff;padding:1px 5px;border-radius:3px;">TEST-MODUS: ?wsc_geo_test={{ app.request.query.get('wsc_geo_test') }}</span>
-            {% endif %}
-            <ul style="margin:4px 0 0 16px;">
-                <li>Erkanntes Land: <strong>{{ wscGeoBanner.countryCode }}</strong></li>
-                <li>Shop: {{ wscGeoBanner.shopName }}</li>
-                <li>Ziel-URL: {{ wscGeoBanner.targetUrl }}</li>
-                <li>Flaggen-Stil: {{ wscGeoBanner.flagStyle }}</li>
-            </ul>
-            <br>
-            <em>⚠ sessionStorage prüfen: Falls Banner nicht sichtbar →
-            DevTools → Application → Session Storage → <code>wsc_geo_banner_closed</code> löschen</em>
-        {% elseif wscGeoBanner is defined %}
-            <span style="color:#6c757d;">○ Kein Banner (kein passender SC für erkanntes Land gefunden)</span><br>
-            <em>Testen mit: ?wsc_geo_test=AT (2-stelliger ISO-Code)</em>
-        {% else %}
-            <span style="color:#6c757d;">○ Geo-Banner deaktiviert oder Variable nicht gesetzt</span>
-        {% endif %}
-
-        {# Matomo-Debug-Informationen #}
-        {% if wscGeoDebug is defined and wscGeoDebug is not null and wscGeoDebug is not empty %}
-            <hr style="margin:6px 0;border-color:#ffc107;">
-            <strong>Matomo-Debug:</strong>
-            <ul style="margin:4px 0 0 16px;">
-                <li>Quelle: <strong>{{ wscGeoDebug.source }}</strong>
-                    {% if wscGeoDebug.source == 'test_mode' %}<span style="background:#dc3545;color:#fff;padding:1px 5px;border-radius:3px;">TEST</span>{% endif %}
-                    {% if wscGeoDebug.source == 'session_cache' %}<span style="background:#0d6efd;color:#fff;padding:1px 5px;border-radius:3px;">CACHE</span>{% endif %}
-                    {% if wscGeoDebug.source == 'matomo_api' %}<span style="background:#198754;color:#fff;padding:1px 5px;border-radius:3px;">API</span>{% endif %}
-                    {% if wscGeoDebug.source == 'disabled' %}<span style="background:#6c757d;color:#fff;padding:1px 5px;border-radius:3px;">DEAKTIVIERT</span>{% endif %}
-                    {% if wscGeoDebug.source == 'no_config' %}<span style="background:#fd7e14;color:#fff;padding:1px 5px;border-radius:3px;">KEINE KONFIGURATION</span>{% endif %}
-                    {% if wscGeoDebug.source == 'no_ip' %}<span style="background:#fd7e14;color:#fff;padding:1px 5px;border-radius:3px;">KEINE IP</span>{% endif %}
-                </li>
-                {% if wscGeoDebug.ip is not null %}
-                    <li>Besucher-IP: <code>{{ wscGeoDebug.ip }}</code></li>
-                {% endif %}
-                {% if wscGeoDebug.rawCountryCode is not null %}
-                    <li>Erkannter Länder-Code: <strong>{{ wscGeoDebug.rawCountryCode }}</strong></li>
-                {% endif %}
-                {% if wscGeoDebug.sessionCacheHit %}
-                    <li><em>Aus PHP-Session-Cache – kein neuer Matomo-API-Call</em></li>
-                {% endif %}
-                {% if wscGeoDebug.matomoUrl is not null %}
-                    <li>Matomo-URL: <code style="word-break:break-all;font-size:11px;">{{ wscGeoDebug.matomoUrl }}</code></li>
-                {% endif %}
-                {% if wscGeoDebug.matomoResponse is not null %}
-                    <li>Matomo-Antwort:<br>
-                        <code style="display:block;background:#f8f9fa;padding:4px 6px;margin-top:2px;border-radius:3px;font-size:11px;word-break:break-all;">{{ wscGeoDebug.matomoResponse|json_encode(constant('JSON_PRETTY_PRINT') b-or constant('JSON_UNESCAPED_UNICODE')) }}</code>
-                    </li>
-                {% endif %}
-            </ul>
-        {% endif %}
+        <strong>Geo-Banner:</strong> wird im Browser geladen. Test: <code>?wsc_geo_test=AT</code>, Details im Log (var/log/).
+        <br><em>Banner geschlossen? DevTools → Application → Session Storage → <code>wsc_geo_banner_closed</code> löschen.</em>
     </div>
 {% elseif wscDomainSwitcher is not defined %}
     {% if app.request.query.get('wsc_debug') == '1' %}

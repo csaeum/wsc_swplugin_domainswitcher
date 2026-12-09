@@ -18,7 +18,6 @@ use Shopware\Core\System\SystemConfig\SystemConfigService;
 use Shopware\Storefront\Event\StorefrontRenderEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use WSC\WSCPluginSWDomainSwitcher\Service\DomainSwitcherService;
-use WSC\WSCPluginSWDomainSwitcher\Service\GeoDetectionService;
 
 class StorefrontSubscriber implements EventSubscriberInterface
 {
@@ -26,7 +25,6 @@ class StorefrontSubscriber implements EventSubscriberInterface
         private readonly DomainSwitcherService $domainSwitcherService,
         private readonly LoggerInterface $logger,
         private readonly SystemConfigService $systemConfigService,
-        private readonly GeoDetectionService $geoDetectionService,
     ) {
     }
 
@@ -39,7 +37,7 @@ class StorefrontSubscriber implements EventSubscriberInterface
 
     /**
      * Injiziert Domain-Switcher-Daten in jeden Storefront-Render.
-     * Die Variablen `wscDomainSwitcher` und `wscGeoBanner` stehen danach
+     * Die Variablen `wscDomainSwitcher` und `wscGeoBannerPlaceholder` stehen danach
      * in allen Twig-Templates zur Verfügung.
      */
     public function onStorefrontRender(StorefrontRenderEvent $event): void
@@ -118,33 +116,18 @@ class StorefrontSubscriber implements EventSubscriberInterface
         ]);
 
         /*
-         * Geo-Banner: wird auf jedem Request berechnet (Haupt-Request und ESI-Sub-Request).
-         * Der Matomo-API-Call wird per PHP-Session gecacht, daher kein doppelter API-Call.
-         * Die frühere Singleton-Lösung funktioniert nicht wenn ESI-Requests als separate
-         * HTTP-Requests durch einen Reverse Proxy (z.B. Traefik) ausgeführt werden.
+         * Geo-Banner: Die Seite (inklusive ESI-Header) wird von Shopware für alle Besucher gecacht.
+         * Deshalb steht hier nur, OB ein Platzhalter ausgegeben wird (Konfiguration, für alle gleich).
+         * Land und Banner ermittelt der Browser über die nicht gecachte Route frontend.wsc.geo-banner.
          */
-        $geoBannerData = null;
-        try {
-            $geoBannerData = $this->geoDetectionService->getGeoBannerData(
-                $currentPath,
-                $salesChannelContext,
-                $debugMode
-            );
-        } catch (\Throwable $e) {
-            $this->logger->error('[WSC DomainSwitcher] Fehler beim Geo-Banner', [
-                'message'        => $e->getMessage(),
-                'file'           => $e->getFile(),
-                'line'           => $e->getLine(),
-                'salesChannelId' => $salesChannelId,
-                'exception'      => $e,
-            ]);
-        }
-
-        $event->setParameter('wscGeoBanner', $geoBannerData);
-
-        $event->setParameter(
-            'wscGeoDebug',
-            $debugMode ? $this->geoDetectionService->getDebugInfo() : null
+        $geoBannerEnabled = (bool) $this->systemConfigService->get(
+            'WSCSWPluginDomainSwitcher.config.geoBannerEnabled',
+            $salesChannelId
         );
+
+        $event->setParameter('wscGeoBannerPlaceholder', [
+            'enabled' => $geoBannerEnabled || $debugMode,
+            'path'    => $currentPath,
+        ]);
     }
 }
