@@ -10,11 +10,11 @@
 const Plugin = window.PluginBaseClass;
 
 /**
- * GeoBannerPlugin – blendet den serverseitig gerenderten Geo-Banner ein.
+ * GeoBannerPlugin – lädt den Geo-Banner für den Besucher und blendet ihn ein.
  *
- * Der Banner ist initial per style="display:none" versteckt (kein CLS).
- * Erst nach dem Seitenladen prüft dieses Plugin ob der Besucher den Banner
- * in dieser Session bereits geschlossen hat. Wenn nicht, wird er eingeblendet.
+ * Die Seite ist gecacht und enthält nur einen leeren, versteckten Platzhalter (kein CLS).
+ * Das Plugin fragt die nicht gecachte Route frontend.wsc.geo-banner ab. Antwortet sie mit
+ * Inhalt, wird er eingesetzt und der Banner eingeblendet. 204 bedeutet: kein Banner für diesen Besucher.
  *
  * Schließen speichert 'wsc_geo_banner_closed' in sessionStorage → Banner
  * bleibt für die Dauer der Browser-Session verborgen.
@@ -22,6 +22,10 @@ const Plugin = window.PluginBaseClass;
 export default class GeoBannerPlugin extends Plugin {
 
     static options = {
+        /** Route, die den Banner für den Besucher liefert */
+        url: '',
+        /** Pfad der aktuellen Seite (technischer Shopware-Pfad), bestimmt die Ziel-URL */
+        path: '/',
         /** sessionStorage-Schlüssel zum Merken der Schließ-Aktion */
         storageKey: 'wsc_geo_banner_closed',
         /** CSS-Selektor für den Schließen-Button */
@@ -29,19 +33,39 @@ export default class GeoBannerPlugin extends Plugin {
     };
 
     init() {
+        const params = new URLSearchParams(window.location.search);
         // Im Test-Modus (?wsc_geo_test=...) sessionStorage-Prüfung überspringen,
         // damit der Banner immer angezeigt wird – unabhängig vom gespeicherten Zustand
-        const isTestMode = new URLSearchParams(window.location.search).has('wsc_geo_test');
+        const testCountry = params.get('wsc_geo_test');
 
-        // Banner bereits in dieser Session geschlossen → nichts tun (außer im Test-Modus)
-        if (!isTestMode && sessionStorage.getItem(this.options.storageKey) === '1') {
+        // Banner bereits in dieser Session geschlossen → nichts laden (außer im Test-Modus)
+        if (!testCountry && sessionStorage.getItem(this.options.storageKey) === '1') {
             return;
         }
 
-        // Banner einblenden und Body-Padding für Sticky-Kompensation setzen
+        const query = new URLSearchParams({ path: this.options.path });
+        if (testCountry) {
+            query.set('wsc_geo_test', testCountry);
+        }
+
+        fetch(`${this.options.url}?${query.toString()}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+        })
+            .then((response) => (response.status === 200 ? response.text() : ''))
+            .then((html) => this._render(html))
+            .catch(() => {});
+    }
+
+    _render(html) {
+        if (!html.trim()) {
+            return;
+        }
+
+        // The HTML comes from our own storefront route and is rendered by Twig, which escapes all values.
+        this.el.innerHTML = html;
         this._showBanner();
 
-        // Schließen-Button verdrahten
         const closeButton = this.el.querySelector(this.options.closeSelector);
         if (closeButton) {
             closeButton.addEventListener('click', this._onClose.bind(this));

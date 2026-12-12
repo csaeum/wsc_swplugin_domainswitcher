@@ -1,0 +1,32 @@
+{#
+    Inhalt des Geo-Banners, ausgeliefert von der Route frontend.wsc.geo-banner (nicht gecacht).
+    Benötigte Variable: wscGeoBanner (Array mit countryIso, flagEmoji, flagStyle, shopName, targetUrl)
+#}
+<div class="container wsc-geo-banner__inner">
+
+    <span class="wsc-geo-banner__flag">
+        {% sw_include '@WSCSWPluginDomainSwitcher/storefront/layout/wsc-flag.html.twig' with {
+            flagStyle: wscGeoBanner.flagStyle,
+            isoLower:  wscGeoBanner.countryIso,
+            emoji:     wscGeoBanner.flagEmoji
+        } only %}
+    </span>
+
+    <span class="wsc-geo-banner__text">
+        {{ 'wsc.geoBanner.text'|trans({'%shopName%': wscGeoBanner.shopName}) }}
+    </span>
+
+    {# nosemgrep: generic.html-templates.security.var-in-href.var-in-href -- URL is built server-side from the configured sales channel domain and SEO path, never from user input #}
+    <a href="{{ wscGeoBanner.targetUrl }}"
+       class="wsc-geo-banner__link btn btn-sm btn-primary"
+       rel="noopener">
+        {{ 'wsc.geoBanner.linkText'|trans }}
+    </a>
+
+    <button type="button"
+            class="wsc-geo-banner__close"
+            aria-label="{{ 'wsc.geoBanner.close'|trans }}">
+        &times;
+    </button>
+
+</div>

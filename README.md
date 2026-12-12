@@ -2,6 +2,17 @@
 
 WSC | Domain Switcher
 
+## Geo-Banner und HTTP-Cache
+
+Shopware cacht Seiten und den ESI-Header für alle Besucher. Der Geo-Banner steckt deshalb nicht in der Seite:
+
+- Die Seite enthält nur einen leeren, versteckten Platzhalter (`data-geo-banner`).
+- Das Storefront-JavaScript fragt die nicht gecachte Route `/wsc/geo-banner` ab. Sie ermittelt das Land des Besuchers (Matomo, serverseitig, Token bleibt auf dem Server) und liefert den Banner oder `204`.
+- Besucher-IP, Land und Matomo-Antwort stehen nie im HTML. Mit aktivem Debug-Modus werden sie nur ins Shopware-Log geschrieben (`var/log/`).
+- Testen: Debug-Modus einschalten und `?wsc_geo_test=AT` an die URL hängen.
+
+Umschalter und `hreflang` hängen nur von Seite und Verkaufskanal ab und bleiben deshalb im Cache.
+
 ## Lizenz
 
 Copyright (C) 2026 Christian Säum – web-seo-consulting.eu
