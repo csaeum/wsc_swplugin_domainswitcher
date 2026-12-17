@@ -2,7 +2,7 @@
     "name": "wsc/sw-plugin-domain-switcher",
     "description": "WSC | Domain Switcher",
     "type": "shopware-platform-plugin",
-    "version": "2026.12.1",
+    "version": "2026.12.2",
     "license": "AGPL-3.0-or-later",
     "authors": [
         {
