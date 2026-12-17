@@ -123,6 +123,51 @@
     </card>
 
     <card>
+        <title>Tracking (UTM-Parameter)</title>
+        <title lang="de-DE">Tracking (UTM-Parameter)</title>
+        <title lang="en-GB">Tracking (UTM parameters)</title>
+
+        <!-- UTM-Parameter an die Links zu den anderen Storefronts anhängen -->
+        <input-field type="bool">
+            <name>utmEnabled</name>
+            <label>UTM-Parameter an Links anhängen</label>
+            <label lang="de-DE">UTM-Parameter an Links anhängen</label>
+            <label lang="en-GB">Append UTM parameters to links</label>
+            <helpText>Hängt utm_source, utm_medium, utm_campaign und utm_content an die Links zu den anderen Storefronts an. So zeigen Matomo und GA4, wer den Umschalter nutzt und woher die Besucher kommen. Die hreflang-Tags bleiben unverändert.</helpText>
+            <helpText lang="en-GB">Appends utm_source, utm_medium, utm_campaign and utm_content to the links to the other storefronts, so Matomo and GA4 show who uses the switcher and where visitors come from. The hreflang tags stay unchanged.</helpText>
+            <defaultValue>true</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>utmSource</name>
+            <label>utm_source</label>
+            <label lang="de-DE">utm_source</label>
+            <label lang="en-GB">utm_source</label>
+            <helpText>Leer lassen, dann wird die Domain des aktuellen Storefronts verwendet (z. B. projektleder.de).</helpText>
+            <helpText lang="en-GB">Leave empty to use the domain of the current storefront (e.g. projektleder.de).</helpText>
+        </input-field>
+
+        <input-field type="text">
+            <name>utmMedium</name>
+            <label>utm_medium</label>
+            <label lang="de-DE">utm_medium</label>
+            <label lang="en-GB">utm_medium</label>
+            <defaultValue>domain_switcher</defaultValue>
+        </input-field>
+
+        <input-field type="text">
+            <name>utmCampaign</name>
+            <label>utm_campaign</label>
+            <label lang="de-DE">utm_campaign</label>
+            <label lang="en-GB">utm_campaign</label>
+            <helpText>utm_content setzt das Plugin selbst: header, footer, cart_hint oder geo_banner.</helpText>
+            <helpText lang="en-GB">The plugin sets utm_content itself: header, footer, cart_hint or geo_banner.</helpText>
+            <defaultValue>storefront_switch</defaultValue>
+        </input-field>
+
+    </card>
+
+    <card>
         <title>Geo-Banner (Matomo)</title>
         <title lang="de-DE">Geo-Banner (Matomo)</title>
 

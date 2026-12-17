@@ -26,6 +26,9 @@ use Shopware\Core\System\SystemConfig\SystemConfigService;
 
 class DomainSwitcherService
 {
+    /** Platzierungen der Links; jede bekommt ein eigenes utm_content. */
+    private const PLACEMENTS = ['header', 'footer', 'cart_hint', 'geo_banner'];
+
     /**
      * @param EntityRepository<EntityCollection<Entity>> $groupRepository
      * @param EntityRepository<EntityCollection<Entity>> $seoUrlRepository
@@ -45,7 +48,7 @@ class DomainSwitcherService
      *                             bereits ohne führenden Slash. Bei ESI-Sub-Requests wird dieser
      *                             Pfad vom Haupt-Template als Query-Parameter `wscPath` übergeben.
      *
-     * @return array<int, array{id: string, name: string, url: string, flagEmoji: string, countryIso: string}>
+     * @return array<int, array{id: string, name: string, url: string, urls: array<string, string>, flagEmoji: string, countryIso: string}>
      */
     public function getAlternatives(string $currentPath, SalesChannelContext $salesChannelContext): array
     {
@@ -75,6 +78,8 @@ class DomainSwitcherService
         $group = $groups->getEntities()->first();
 
         $alternatives = [];
+        $utmConfig    = $this->getUtmConfig($currentSalesChannelId);
+        $utmSource    = $this->resolveUtmSource($group->getSalesChannels(), $currentSalesChannelId, $utmConfig['source']);
 
         foreach ($group->getSalesChannels() ?? [] as $salesChannel) {
             // Aktuellen Sales Channel überspringen
@@ -105,6 +110,8 @@ class DomainSwitcherService
                 'id'            => $salesChannel->getId(),
                 'name'          => $name,
                 'url'           => $targetUrl,
+                // Ziel-URL je Platzierung, bei aktivem Tracking mit UTM-Parametern
+                'urls'          => $this->buildPlacementUrls($targetUrl, $utmConfig, $utmSource),
                 'flagEmoji'     => $flagEmoji,
                 'countryIso'    => $countryIso,
                 'countryIsoLower' => strtolower($countryIso), // Für CSS-Klasse: fi fi-de
@@ -414,6 +421,110 @@ class DomainSwitcherService
         $offset = 0x1F1E6 - ord('A');
 
         return mb_chr($offset + ord($isoCode[0])) . mb_chr($offset + ord($isoCode[1]));
+    }
+
+    /**
+     * Hängt die Parameter an die URL an. Vorhandene Query-Parameter und ein Fragment bleiben erhalten,
+     * ein bereits vorhandener Parameter gleichen Namens wird nicht überschrieben.
+     *
+     * @param array<string, string> $params
+     */
+    public function appendQueryParameters(string $url, array $params): string
+    {
+        $fragment = '';
+        $hashPos  = strpos($url, '#');
+        if ($hashPos !== false) {
+            $fragment = substr($url, $hashPos);
+            $url      = substr($url, 0, $hashPos);
+        }
+
+        $query = '';
+        $qPos  = strpos($url, '?');
+        if ($qPos !== false) {
+            $query = substr($url, $qPos + 1);
+            $url   = substr($url, 0, $qPos);
+        }
+
+        parse_str($query, $existing);
+        $new = array_diff_key($params, $existing);
+        if ($new === []) {
+            return $url . ($query !== '' ? '?' . $query : '') . $fragment;
+        }
+
+        $addition = http_build_query($new, '', '&', PHP_QUERY_RFC3986);
+
+        return $url . '?' . ($query !== '' ? $query . '&' : '') . $addition . $fragment;
+    }
+
+    /**
+     * Liest die Tracking-Einstellungen (UTM-Parameter) aus dem System-Config.
+     *
+     * @return array{enabled: bool, source: string, medium: string, campaign: string}
+     */
+    private function getUtmConfig(string $salesChannelId): array
+    {
+        return [
+            'enabled'  => (bool) ($this->systemConfigService->get(
+                'WSCSWPluginDomainSwitcher.config.utmEnabled',
+                $salesChannelId
+            ) ?? true),
+            'source'   => trim($this->configString('WSCSWPluginDomainSwitcher.config.utmSource', $salesChannelId, '')),
+            'medium'   => trim($this->configString('WSCSWPluginDomainSwitcher.config.utmMedium', $salesChannelId, 'domain_switcher')),
+            'campaign' => trim($this->configString('WSCSWPluginDomainSwitcher.config.utmCampaign', $salesChannelId, 'storefront_switch')),
+        ];
+    }
+
+    /**
+     * Bestimmt utm_source: der konfigurierte Wert, sonst der Host der Domain des aktuellen Storefronts.
+     *
+     * @param iterable<SalesChannelEntity>|null $salesChannels
+     */
+    private function resolveUtmSource(?iterable $salesChannels, string $currentSalesChannelId, string $configured): string
+    {
+        if ($configured !== '') {
+            return $configured;
+        }
+
+        foreach ($salesChannels ?? [] as $salesChannel) {
+            if ($salesChannel->getId() !== $currentSalesChannelId) {
+                continue;
+            }
+
+            $domain = $this->getPrimaryDomain($salesChannel);
+            $host   = $domain !== null ? parse_url($domain, PHP_URL_HOST) : null;
+
+            return is_string($host) ? $host : '';
+        }
+
+        return '';
+    }
+
+    /**
+     * Baut die Ziel-URL je Platzierung. utm_content nennt die Platzierung, damit Matomo und GA4
+     * zeigen, welcher Link genutzt wurde. Ohne Tracking bleibt überall die unveränderte URL.
+     *
+     * @param array{enabled: bool, source: string, medium: string, campaign: string} $utmConfig
+     *
+     * @return array<string, string>
+     */
+    private function buildPlacementUrls(string $url, array $utmConfig, string $utmSource): array
+    {
+        $urls = [];
+        foreach (self::PLACEMENTS as $placement) {
+            if (!$utmConfig['enabled'] || $utmSource === '') {
+                $urls[$placement] = $url;
+                continue;
+            }
+
+            $urls[$placement] = $this->appendQueryParameters($url, [
+                'utm_source'   => $utmSource,
+                'utm_medium'   => $utmConfig['medium'],
+                'utm_campaign' => $utmConfig['campaign'],
+                'utm_content'  => $placement,
+            ]);
+        }
+
+        return $urls;
     }
 
     private function configString(string $key, string $salesChannelId, string $default): string
