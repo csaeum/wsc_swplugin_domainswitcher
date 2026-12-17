@@ -134,7 +134,7 @@ class GeoDetectionService
             'flagEmoji'   => $matchedAlternative['flagEmoji'],
             'flagStyle'   => $flagStyle,
             'shopName'    => $matchedAlternative['name'],
-            'targetUrl'   => $matchedAlternative['url'],
+            'targetUrl'   => $matchedAlternative['urls']['geo_banner'] ?? $matchedAlternative['url'],
         ];
     }
 

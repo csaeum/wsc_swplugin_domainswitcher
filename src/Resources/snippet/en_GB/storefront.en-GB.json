@@ -6,6 +6,7 @@
         "cartHint": {
             "title": "We also have shops near you 🌍",
             "shipsTo": "Ships to",
+            "separator": ",",
             "tooltip": "More storefronts available"
         },
         "geoBanner": {
