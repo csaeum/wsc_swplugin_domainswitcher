@@ -121,10 +121,6 @@
     display: inline;
 }
 
-.wsc-cart-hint__country:not(:last-child)::after {
-    content: '+,+ ';
-}
-
 /* Modifier: Buy-Widget-Variante auf der Produktseite */
 .wsc-cart-hint--buy-widget {
     margin-top: 0.75rem;
